@@ -1,0 +1,15 @@
+{
+  "network": "ink",
+  "chainId": "57073",
+  "deployedAt": "2026-12-02T21:58:00.000Z",
+  "yieldVaultAddress": "0xDA962f7a0308e9D4F2F60c5Aab94f173C26d1A1D",
+  "autoStakingVaultProxy": "0xED58fd2cd2c5081C59Da3B179512f3b2137C04C6",
+  "tokenName": "Hastra AUTO",
+  "tokenSymbol": "AUTO",
+  "roles": {
+    "admin": "0x5f134E02dbDd7514E0E166f8D55BB2E6D06659b3",
+    "freezeAdmin": "0x5f134E02dbDd7514E0E166f8D55BB2E6D06659b3",
+    "rewardsAdmin": "0x5f134E02dbDd7514E0E166f8D55BB2E6D06659b3",
+    "navOracleUpdater": "0x5f134E02dbDd7514E0E166f8D55BB2E6D06659b3"
+  }
+}

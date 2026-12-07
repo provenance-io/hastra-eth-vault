@@ -20,6 +20,7 @@ const TX_SERVICE_SHORT_NAMES: Record<number, string> = {
   11155111: "sep",
   8453: "base",
   84532: "basesep",
+  57073: "ink",
 };
 
 async function main() {

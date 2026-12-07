@@ -1,0 +1,17 @@
+{
+  "network": "fuji",
+  "chainId": "43113",
+  "deployedAt": "2026-12-03T18:18:23.795Z",
+  "yieldVaultAddress": "0x6Afe80182b5AD2550AAf35391A342a5954832108",
+  "autoStakingVaultProxy": "0x193405A0Da49aE40DeA218498e7Abf1407a3dde3",
+  "tokenName": "AUTO",
+  "tokenSymbol": "AUTO",
+  "navOracle": "0x249bf835053FB1782F6751f8e478bf3d26d7786A",
+  "navFeedId": "0x0007416473a10c38be7269d55d44d00c3f3a017b4594a9196831e4af5afdcb78",
+  "roles": {
+    "admin": "0xEB47390B1e2196ECC7FC2947e5aC59C9FF7AD671",
+    "freezeAdmin": "0xEB47390B1e2196ECC7FC2947e5aC59C9FF7AD671",
+    "rewardsAdmin": "0xEB47390B1e2196ECC7FC2947e5aC59C9FF7AD671",
+    "navOracleUpdater": "0xEB47390B1e2196ECC7FC2947e5aC59C9FF7AD671"
+  }
+}

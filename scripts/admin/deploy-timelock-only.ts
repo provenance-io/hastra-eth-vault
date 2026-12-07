@@ -75,7 +75,7 @@ async function main() {
         gitCommit = null;
     }
 
-    const suffix = network.name === "base" ? "base_mainnet" : network.name;
+    const suffix = network.name === "base" ? "base_mainnet" : network.name === "ink" ? "ink_mainnet" : network.name;
     const file = path.join(__dirname, `../../deployment_timelock_${suffix}.json`);
     fs.writeFileSync(file, JSON.stringify({
         network: network.name,

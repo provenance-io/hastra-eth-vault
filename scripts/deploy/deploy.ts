@@ -350,6 +350,8 @@ async function main() {
     filename = "deployment_mainnet.json";
   } else if (networkName === "base") {
     filename = "deployment_base_mainnet.json";
+  } else if (networkName === "ink") {
+    filename = "deployment_ink_mainnet.json";
   } else {
     filename = "deployment.json";
   }
