@@ -42,6 +42,7 @@ const VERIFIER_PROXY: Record<string, string> = {
   hoodi:    "",
   mainnet:  "0x5A1634A86e9b7BfEf33F0f3f3EA3b1aBBc4CC85F", // Chainlink Data Streams Verifier — Ethereum mainnet
   fuji:     "0x2bf612C65f5a4d388E687948bb2CF842FFb8aBB3", // Chainlink Data Streams Verifier — Avalanche Fuji testnet
+  avalanche: "0x79BAa65505C6682F16F9b2C7F8afEBb1821BE3f6", // Chainlink Data Streams Verifier — Avalanche mainnet (VerifierProxy 2.0.0, NoOpFeeManager; confirmed on-chain)
   base:     "0xDE1A28D87Afd0f546505B28AB50410A5c3a7387a", // Chainlink Data Streams Verifier — Base mainnet
   "base-sepolia": "0x8Ac491b7c118a0cdcF048e0f707247fD8C9575f9", // Chainlink Data Streams Verifier — Base Sepolia testnet
   ink:      "0x60fAa7faC949aF392DFc858F5d97E3EEfa07E9EB", // Chainlink Data Streams Verifier — Ink mainnet (VerifierProxy 2.0.0, NoOpFeeManager; confirmed on-chain)
