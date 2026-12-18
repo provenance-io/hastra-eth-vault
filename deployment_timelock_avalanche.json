@@ -1,0 +1,11 @@
+{
+  "network": "avalanche",
+  "address": "0x1376de100324d42337F1a2C08351d7242f30C3A7",
+  "delaySeconds": 86400,
+  "proposer": "0x8D358B8aE881F8ea92C3d07783aBCA21727C6309",
+  "executor": "0x0000000000000000000000000000000000000000",
+  "admin": "0x8D358B8aE881F8ea92C3d07783aBCA21727C6309",
+  "deployedAt": "2026-12-08T17:25:28.074Z",
+  "deployTx": "0xeaf1c51036703e0895dbe3c152e9abbb523e8d3993d532787f6d6eed2361a194",
+  "gitCommit": "fc345ef311043570c9070d25340ad4fc59f69618"
+}

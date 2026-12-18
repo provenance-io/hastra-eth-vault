@@ -38,6 +38,7 @@ async function main() {
     label: "SMBStakingVault — SMB",
     contractName: "SMBStakingVault",
     verifyContract: "contracts/SMBStakingVault.sol:SMBStakingVault",
+    redeployImplementation: true,
   });
 }
 

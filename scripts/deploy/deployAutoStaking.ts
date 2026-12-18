@@ -26,9 +26,9 @@
  * env var pattern applies under SMB_TOKEN_NAME / SMB_TOKEN_SYMBOL.
  */
 // @ts-ignore
-import { ethers, upgrades, run } from "hardhat";
+import { ethers, upgrades, run, network as hreNetwork } from "hardhat";
 import * as fs from "fs";
-import { patchProviderForCheckTxBug } from "./lib/patchProvider";
+import { patchProviderForCheckTxBug, patchProviderForPendingBlockBug } from "./lib/patchProvider";
 
 export interface DeployAutoStakingOptions {
   /** Env-var prefix used to read TOKEN_NAME / TOKEN_SYMBOL overrides. e.g. "AUTO" or "SMB". */
@@ -55,11 +55,21 @@ export interface DeployAutoStakingOptions {
    * Defaults to "contracts/AutoStakingVault.sol:AutoStakingVault".
    */
   verifyContract?: string;
+  /**
+   * Force a fresh implementation deploy. The OZ manifest dedupes implementations
+   * by bytecode (metadata stripped), so without this a second thin subclass
+   * (e.g. SMBStakingVault after AutoStakingVault) silently reuses the first one's implementation.
+   */
+  redeployImplementation?: boolean;
 }
 
 export async function deployAutoStakingInstance(opts: DeployAutoStakingOptions): Promise<void> {
   const [deployer] = await ethers.getSigners();
   patchProviderForCheckTxBug(ethers.provider);
+  // Fuji's RPC rejects the "pending" block tag; same guard as deploy.ts.
+  if (hreNetwork.name === "fuji") {
+    patchProviderForPendingBlockBug(ethers.provider);
+  }
   const isDryRun = process.env.DRY_RUN === "true";
   const contractName = opts.contractName ?? "AutoStakingVault";
   const verifyContract = opts.verifyContract ?? `contracts/${contractName}.sol:${contractName}`;
@@ -154,7 +164,7 @@ export async function deployAutoStakingInstance(opts: DeployAutoStakingOptions):
       tokenSymbol,
       deployer.address,
       yieldVaultAddress,
-    ], { kind: "uups" });
+    ], { kind: "uups", ...(opts.redeployImplementation ? { redeployImplementation: "always" as const } : {}) });
     await autoVault.waitForDeployment();
     autoVaultAddress = await autoVault.getAddress();
     console.log(`${contractName} (Proxy) deployed to:`, autoVaultAddress);

@@ -1,0 +1,17 @@
+{
+  "network": "fuji",
+  "chainId": "43113",
+  "deployedAt": "2026-12-03T18:19:15.752Z",
+  "yieldVaultAddress": "0x6Afe80182b5AD2550AAf35391A342a5954832108",
+  "autoStakingVaultProxy": "0x120692daeffca206Ec5645271F43C11b283e169f",
+  "tokenName": "SMB Token",
+  "tokenSymbol": "SMB",
+  "navOracle": "0x249bf835053FB1782F6751f8e478bf3d26d7786A",
+  "navFeedId": "0x000753d334693d96ae5502e044858655470d05d85c2e6b93d43842a32c417479",
+  "roles": {
+    "admin": "0xEB47390B1e2196ECC7FC2947e5aC59C9FF7AD671",
+    "freezeAdmin": "0xEB47390B1e2196ECC7FC2947e5aC59C9FF7AD671",
+    "rewardsAdmin": "0xEB47390B1e2196ECC7FC2947e5aC59C9FF7AD671",
+    "navOracleUpdater": "0xEB47390B1e2196ECC7FC2947e5aC59C9FF7AD671"
+  }
+}

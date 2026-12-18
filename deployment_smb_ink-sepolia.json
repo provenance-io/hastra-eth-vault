@@ -1,0 +1,17 @@
+{
+  "network": "ink-sepolia",
+  "chainId": "763373",
+  "deployedAt": "2026-12-02T23:06:00.000Z",
+  "yieldVaultAddress": "0x4c2f7f39c43d9b50CEA14347ea3a5d3021F696Ad",
+  "autoStakingVaultProxy": "0xe45995530aaC1Dd310804BdE5F75586D3d62d8bf",
+  "tokenName": "SMB Token",
+  "tokenSymbol": "SMB",
+  "navOracle": "0xf4390005DFd5F7d638b891d94E9FB0150026b687",
+  "navFeedId": "0x000753d334693d96ae5502e044858655470d05d85c2e6b93d43842a32c417479",
+  "roles": {
+    "admin": "0xEB47390B1e2196ECC7FC2947e5aC59C9FF7AD671",
+    "freezeAdmin": "0xEB47390B1e2196ECC7FC2947e5aC59C9FF7AD671",
+    "rewardsAdmin": "0xEB47390B1e2196ECC7FC2947e5aC59C9FF7AD671",
+    "navOracleUpdater": "0xEB47390B1e2196ECC7FC2947e5aC59C9FF7AD671"
+  }
+}

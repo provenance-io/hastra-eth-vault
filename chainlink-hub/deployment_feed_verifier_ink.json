@@ -1,0 +1,12 @@
+{
+  "network": "ink",
+  "chainId": "57073",
+  "feedVerifier": "0xbC6023cb49F8E8cA6cef563d5FD97ba4C6A5D937",
+  "feedVerifierImplementation": "0xfEd839B6BA09c1aBf4C768abA0ECA50746E4eca9",
+  "verifierProxy": "0x60fAa7faC949aF392DFc858F5d97E3EEfa07E9EB",
+  "feedId": "",
+  "deployer": "0x5f134E02dbDd7514E0E166f8D55BB2E6D06659b3",
+  "admin": "0x5f134E02dbDd7514E0E166f8D55BB2E6D06659b3",
+  "updater": "0xF0a5baEBF749562fAe5f3d9d2928357ae6cd73cd",
+  "deployedAt": "2026-12-02T18:54:00.000Z"
+}
