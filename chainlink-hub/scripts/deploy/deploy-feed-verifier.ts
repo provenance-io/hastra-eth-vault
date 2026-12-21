@@ -2,6 +2,7 @@
 import { ethers, upgrades, run, network } from "hardhat";
 import * as fs from "fs";
 import * as path from "path";
+import { patchProviderForPendingBlockBug } from "./lib/patchProvider";
 
 /**
  * Deploy FeedVerifier.sol (UUPS proxy).
@@ -28,6 +29,7 @@ import * as path from "path";
  *                      to accept any feed; update later via set-feed-id.ts admin script)
  *   ADMIN_ADDRESS    — defaults to deployer (hand off to Safe after deploy)
  *   UPDATER_ADDRESS  — defaults to deployer (set to bot wallet for production)
+ *   DRY_RUN          — set to "true" to print config and check the VerifierProxy has code, without deploying
  *   ETHERSCAN_API_KEY — required for on-chain verification
  *
  * Mainnet: fill in the mainnet VerifierProxy below before deploying.
@@ -39,11 +41,26 @@ const VERIFIER_PROXY: Record<string, string> = {
   sepolia:  "0x4e9935be37302B9C97Ff4ae6868F1b566ade26d2",
   hoodi:    "",
   mainnet:  "0x5A1634A86e9b7BfEf33F0f3f3EA3b1aBBc4CC85F", // Chainlink Data Streams Verifier — Ethereum mainnet
+  fuji:     "0x2bf612C65f5a4d388E687948bb2CF842FFb8aBB3", // Chainlink Data Streams Verifier — Avalanche Fuji testnet
+  avalanche: "0x79BAa65505C6682F16F9b2C7F8afEBb1821BE3f6", // Chainlink Data Streams Verifier — Avalanche mainnet (VerifierProxy 2.0.0, NoOpFeeManager; confirmed on-chain)
+  base:     "0xDE1A28D87Afd0f546505B28AB50410A5c3a7387a", // Chainlink Data Streams Verifier — Base mainnet
+  "base-sepolia": "0x8Ac491b7c118a0cdcF048e0f707247fD8C9575f9", // Chainlink Data Streams Verifier — Base Sepolia testnet
+  ink:      "0x60fAa7faC949aF392DFc858F5d97E3EEfa07E9EB", // Chainlink Data Streams Verifier — Ink mainnet (VerifierProxy 2.0.0, NoOpFeeManager; confirmed on-chain)
+  "ink-sepolia": "0x1f27392cC2394d54fFBA83B89C881200b5d5632C", // Chainlink Data Streams Verifier — Ink Sepolia testnet
+  "robinhood-testnet": "0x72790f9eB82db492a7DDb6d2af22A270Dcc3Db64", // Chainlink Data Streams Verifier — Robinhood Chain testnet
+  // Not yet listed in Chainlink's docs; confirmed on-chain (VerifierProxy 2.0.0) and by verifying a live report.
 };
 
 async function main() {
   const [deployer] = await ethers.getSigners();
   const net = network.name;
+  // Only apply on networks confirmed to hard-error on the "pending" block tag
+  // (e.g. Fuji). On networks where "pending" works, rewriting it to "latest"
+  // can race against still-propagating blocks and produce bogus low gas
+  // estimates instead of an error (observed on Base Sepolia).
+  if (net === "fuji") {
+    patchProviderForPendingBlockBug(deployer.provider);
+  }
 
   const verifierProxy = VERIFIER_PROXY[net];
   if (!verifierProxy) throw new Error(`No VerifierProxy configured for network "${net}". Fill it in VERIFIER_PROXY map.`);
@@ -68,6 +85,13 @@ async function main() {
   if (net === "hardhat") {
     console.log("🔍 DRY RUN — no real transactions. Re-run with --network sepolia or --network mainnet to deploy.");
     console.log("");
+  }
+
+  if (process.env.DRY_RUN === "true" && net !== "hardhat") {
+    const code = await ethers.provider.getCode(verifierProxy);
+    console.log(`VerifierProxy has code: ${code !== "0x"}`);
+    console.log("🔍 DRY RUN — no transaction sent.");
+    return;
   }
 
   console.log("🚀 Deploying FeedVerifier (UUPS proxy)...");

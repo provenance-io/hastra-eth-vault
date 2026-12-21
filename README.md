@@ -317,6 +317,9 @@ npx hardhat run scripts/deploy/deploy.ts --network hoodi
 
 # Deploy to mainnet
 npx hardhat run scripts/deploy/deploy.ts --network mainnet
+
+# Verify contracts on Ink (Blockscout PRO API; requires BLOCKSCOUT_API_KEY)
+npx hardhat --config scripts/deploy/hardhat.verify-ink.config.ts verify --network ink <ADDRESS> [constructor args]
 ```
 
 ### Admin Operations

@@ -1,0 +1,34 @@
+{
+  "network": "ink",
+  "chainId": "57073",
+  "deployedAt": "2026-12-02T21:16:10.103Z",
+  "contracts": {
+    "usdc": "0x2D270e6886d130D724215A266106e6832161EAEd",
+    "yieldVault": "0xDA962f7a0308e9D4F2F60c5Aab94f173C26d1A1D",
+    "yieldVaultImplementation": "0xdF4ab20fA7752Be52E41e42F1FD667f37964d6a3",
+    "stakingVault": "0x19ebb35279A16207Ec4ba82799CC64715065F7F6",
+    "stakingVaultImplementation": "0x90fd843c68db38e2de0618AcBB39341CbA5A5abD",
+    "navOracle": "0xbC6023cb49F8E8cA6cef563d5FD97ba4C6A5D937",
+    "navFeedId": "0x0007c8ed155d952e003b1e15ce7666fea785cfbe216577d578fce3920e997271"
+  },
+  "transactions": {
+    "usdc": "existing",
+    "yieldVault": "0x3882940063e655e755ea7cc0215dc186b2e9d136fdaca2974f4190efd332bb34",
+    "stakingVault": "0x8d70a537dcc04d165ef9281f844b72e51d3a2e5180eaecf23944248b6d4c3253"
+  },
+  "roles": {
+    "admin": "0x5f134E02dbDd7514E0E166f8D55BB2E6D06659b3",
+    "redeemVault": "0xA8C3CF6183D49d5D372f8FC149BD2cb5CFC0faCd",
+    "freezeAdmin": "0x5f134E02dbDd7514E0E166f8D55BB2E6D06659b3",
+    "rewardsAdmin": "0x5f134E02dbDd7514E0E166f8D55BB2E6D06659b3",
+    "whitelistAdmin": "0x5f134E02dbDd7514E0E166f8D55BB2E6D06659b3",
+    "withdrawalAdmin": "0x5f134E02dbDd7514E0E166f8D55BB2E6D06659b3",
+    "navOracleUpdater": "0x5f134E02dbDd7514E0E166f8D55BB2E6D06659b3",
+    "epochAdmin": "0x5f134E02dbDd7514E0E166f8D55BB2E6D06659b3",
+    "redeemOperator": "0x5f134E02dbDd7514E0E166f8D55BB2E6D06659b3"
+  },
+  "yieldVaultV2": {
+    "version": 2,
+    "maxEpochCap": "1000000000000"
+  }
+}

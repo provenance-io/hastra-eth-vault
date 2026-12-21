@@ -1,0 +1,15 @@
+{
+  "network": "avalanche",
+  "chainId": "43114",
+  "deployedAt": "2026-12-08T22:07:00.700Z",
+  "yieldVaultAddress": "0xDA962f7a0308e9D4F2F60c5Aab94f173C26d1A1D",
+  "autoStakingVaultProxy": "0xE661366764d23B3dC52385E63c712Ba89AF5Bc10",
+  "tokenName": "Hastra SMB",
+  "tokenSymbol": "SMB",
+  "roles": {
+    "admin": "0x5f134E02dbDd7514E0E166f8D55BB2E6D06659b3",
+    "freezeAdmin": "0x8571De3d27a9190AF98260C3B54aB7ff79048926",
+    "rewardsAdmin": "0xA8C3CF6183D49d5D372f8FC149BD2cb5CFC0faCd",
+    "navOracleUpdater": "0x5f134E02dbDd7514E0E166f8D55BB2E6D06659b3"
+  }
+}
