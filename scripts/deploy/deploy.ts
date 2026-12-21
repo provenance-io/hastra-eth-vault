@@ -344,10 +344,12 @@ async function main() {
   const networkName = network.name;
   let filename: string;
 
-  if (["sepolia", "hoodi", "goerli", "testnet", "base-sepolia", "ink-sepolia", "robinhood-testnet"].includes(networkName)) {
+  if (["sepolia", "hoodi", "goerli", "testnet", "base-sepolia", "ink-sepolia", "robinhood-testnet", "fuji"].includes(networkName)) {
     filename = `deployment_testnet_${networkName}.json`;
   } else if (networkName === "mainnet") {
     filename = "deployment_mainnet.json";
+  } else if (networkName === "avalanche") {
+    filename = "deployment_avalanche_mainnet.json";
   } else if (networkName === "base") {
     filename = "deployment_base_mainnet.json";
   } else if (networkName === "ink") {

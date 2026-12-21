@@ -45,6 +45,7 @@ const BASE_MAINNET_DEPLOYMENT = path.join(__dirname, "../../deployment_base_main
 const BASE_SEPOLIA_DEPLOYMENT = path.join(__dirname, "../../deployment_testnet_base-sepolia.json");
 const INK_SEPOLIA_DEPLOYMENT = path.join(__dirname, "../../deployment_testnet_ink-sepolia.json");
 const INK_MAINNET_DEPLOYMENT = path.join(__dirname, "../../deployment_ink_mainnet.json");
+const AVALANCHE_MAINNET_DEPLOYMENT = path.join(__dirname, "../../deployment_avalanche_mainnet.json");
 
 function deploymentPath(networkName: string): string | null {
     if (networkName === "mainnet") return MAINNET_DEPLOYMENT;
@@ -53,6 +54,7 @@ function deploymentPath(networkName: string): string | null {
     if (networkName === "base-sepolia") return BASE_SEPOLIA_DEPLOYMENT;
     if (networkName === "ink-sepolia") return INK_SEPOLIA_DEPLOYMENT;
     if (networkName === "ink") return INK_MAINNET_DEPLOYMENT;
+    if (networkName === "avalanche") return AVALANCHE_MAINNET_DEPLOYMENT;
     return null;
 }
 
