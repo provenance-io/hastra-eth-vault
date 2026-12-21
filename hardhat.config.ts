@@ -92,15 +92,6 @@ const config: HardhatUserConfig = {
       gasPrice: 10000000, // 0.01 Gwei (current Robinhood testnet gas price)
       gas: 8000000, // 8M gas limit
     },
-    "tempo-moderato": {
-      url: process.env.TEMPO_MODERATO_RPC_URL || "https://rpc.moderato.tempo.xyz",
-      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
-      chainId: 42431,
-      // No fixed gas limit: Tempo's TIP-1000 pricing (1,000 gas/byte of code,
-      // 250k per new storage slot) puts vault impl deploys near 19M gas, which
-      // the node's eth_estimateGas accounts for. Fees are paid in pathUSD, not
-      // a native token, so the deployer must hold pathUSD.
-    },
   },
   gasReporter: {
     enabled: process.env.REPORT_GAS === "true",

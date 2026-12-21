@@ -49,7 +49,6 @@ const VERIFIER_PROXY: Record<string, string> = {
   "ink-sepolia": "0x1f27392cC2394d54fFBA83B89C881200b5d5632C", // Chainlink Data Streams Verifier — Ink Sepolia testnet
   "robinhood-testnet": "0x72790f9eB82db492a7DDb6d2af22A270Dcc3Db64", // Chainlink Data Streams Verifier — Robinhood Chain testnet
   // Not yet listed in Chainlink's docs; confirmed on-chain (VerifierProxy 2.0.0) and by verifying a live report.
-  "tempo-moderato": "0x72790f9eB82db492a7DDb6d2af22A270Dcc3Db64", // Chainlink Data Streams Verifier — Tempo Moderato testnet
 };
 
 async function main() {

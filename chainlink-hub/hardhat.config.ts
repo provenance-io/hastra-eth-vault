@@ -76,14 +76,6 @@ const config: HardhatUserConfig = {
       gasPrice: 10000000,
       gas: 8000000,
     },
-    "tempo-moderato": {
-      url: process.env.TEMPO_MODERATO_RPC_URL || "https://rpc.moderato.tempo.xyz",
-      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
-      chainId: 42431,
-      // No fixed gas limit: Tempo's TIP-1000 pricing makes deploys far costlier
-      // than other EVM chains, and eth_estimateGas accounts for it. Fees are
-      // paid in pathUSD.
-    },
   },
   etherscan: {
     apiKey: process.env.ETHERSCAN_API_KEY || "",

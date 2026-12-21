@@ -344,7 +344,7 @@ async function main() {
   const networkName = network.name;
   let filename: string;
 
-  if (["sepolia", "hoodi", "goerli", "testnet", "base-sepolia", "ink-sepolia", "robinhood-testnet", "tempo-moderato"].includes(networkName)) {
+  if (["sepolia", "hoodi", "goerli", "testnet", "base-sepolia", "ink-sepolia", "robinhood-testnet"].includes(networkName)) {
     filename = `deployment_testnet_${networkName}.json`;
   } else if (networkName === "mainnet") {
     filename = "deployment_mainnet.json";
