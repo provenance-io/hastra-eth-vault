@@ -217,18 +217,18 @@ async function createRewardsEpoch(
 /**
  * Complete a pending redemption
  */
-async function completeRedemption(userAddress: string) {
+async function completeRedemption(userAddress: string, approvedAssets: bigint) {
   const [rewardsAdmin] = await ethers.getSigners();
   const vault = await ethers.getContractAt("YieldVault", YIELD_VAULT_ADDRESS);
 
-  console.log(`Completing redemption for ${userAddress}...`);
+  console.log(`Completing redemption of ${ethers.formatUnits(approvedAssets, 6)} USDC for ${userAddress}...`);
   
   // Check pending redemption
   const pending = await vault.pendingRedemptions(userAddress);
   console.log(`Pending shares: ${ethers.formatUnits(pending.shares, 6)}`);
   console.log(`Pending assets: ${ethers.formatUnits(pending.assets, 6)}`);
   
-  const tx = await vault.completeRedeem(userAddress);
+  const tx = await vault.completeRedeem(userAddress, approvedAssets);
   await tx.wait();
   
   console.log(`✓ Redemption completed in tx: ${tx.hash}`);
@@ -549,7 +549,10 @@ async function main() {
       );
       break;
     case "complete-redeem":
-      await completeRedemption(args[1] || process.env.USER_ADDRESS || "");
+      await completeRedemption(
+        args[1] || process.env.USER_ADDRESS || "",
+        ethers.parseUnits(args[2] || process.env.REDEEM_AMOUNT || "0", 6)
+      );
       break;
     case "distribute-rewards":
       await distributeStakingRewards(ethers.parseUnits(args[1] || process.env.REWARD_AMOUNT || "0", 6));
@@ -594,7 +597,7 @@ async function main() {
       console.log("  freeze <contract> <account>");
       console.log("  thaw <contract> <account>");
       console.log("  create-epoch <index> <root> <total>");
-      console.log("  complete-redeem <user>");
+      console.log("  complete-redeem <user> <approvedAmount>");
       console.log("  distribute-rewards <amount>");
       console.log("  set-max-reward-percent <percent_1e18>  e.g. 200000000000000000 = 20%");
       console.log("  update-redeem-vault <address>");

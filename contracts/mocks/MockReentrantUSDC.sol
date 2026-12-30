@@ -4,7 +4,7 @@ pragma solidity ^0.8.20;
 import "./MockUSDC.sol";
 
 interface IYieldVaultV2 {
-    function completeRedeem(address user) external;
+    function completeRedeem(address user, uint256 expectedAssets) external;
     function claimRewards(uint256 epochIndex, uint256 amount, bytes32[] calldata proof) external;
 }
 
@@ -50,7 +50,7 @@ contract MockReentrantUSDC is MockUSDC {
             if (useClaimPath) {
                 IYieldVaultV2(reentrantVault).claimRewards(reentrantEpoch, reentrantAmount, reentrantProof);
             } else {
-                IYieldVaultV2(reentrantVault).completeRedeem(reentrantUser);
+                IYieldVaultV2(reentrantVault).completeRedeem(reentrantUser, 0);
             }
         }
         return super.transferFrom(from, to, amount);

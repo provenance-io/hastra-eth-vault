@@ -100,7 +100,7 @@ describe("YieldVault Ratio Checks", function () {
     await usdc.connect(owner).approve(await yieldVault.getAddress(), redeemAmount);
 
     const userUsdcBefore = await usdc.balanceOf(userA.address);
-    await yieldVault.completeRedeem(userA.address);
+    await yieldVault.completeRedeem(userA.address, redeemAmount);
     const userUsdcAfter = await usdc.balanceOf(userA.address);
 
     expect(userUsdcAfter - userUsdcBefore).to.equal(redeemAmount);
@@ -134,7 +134,7 @@ describe("YieldVault Ratio Checks", function () {
     await yieldVault.connect(userA).requestRedeem(redeemAmount);
     
     // 3. Complete Redeem
-    await yieldVault.completeRedeem(userA.address);
+    await yieldVault.completeRedeem(userA.address, redeemAmount);
     expect(await yieldVault.balanceOf(userA.address)).to.equal(initialMint - redeemAmount);
 
     // 4. Second Mint (The critical check)
@@ -217,7 +217,7 @@ describe("YieldVault Ratio Checks", function () {
     await yieldVault.grantRole(REWARDS_ADMIN_ROLE, owner.address);
     await usdc.mint(owner.address, ethers.parseUnits("10000", 6));
     await usdc.connect(owner).approve(await yieldVault.getAddress(), ethers.MaxUint256);
-    await yieldVault.completeRedeem(user1.address);
+    await yieldVault.completeRedeem(user1.address, ethers.parseUnits("200", 6));
 
     // 6. User 2 deposits another 500
     const balanceBefore = await yieldVault.balanceOf(user2.address);

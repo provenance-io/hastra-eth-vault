@@ -181,7 +181,8 @@ Standard ERC-4626 instant redemption doesn't work for regulated stablecoins beca
                             ▼
 ┌─────────────────────────────────────────────────────────────┐
 │ Step 4: REWARDS_ADMIN Completes Redemption                 │
-│   yieldVault.completeRedeem(userAddress)                    │
+│   yieldVault.completeRedeem(userAddress, approvedAssets)    │
+│   → Reverts if the pending amount is not approvedAssets     │
 │   → wYLDS burned from vault                                  │
 │   → USDC sent to user                                        │
 │   → Pending redemption cleared                               │
@@ -223,8 +224,8 @@ const usdc = await ethers.getContractAt("IERC20", usdcAddress);
 const balance = await usdc.balanceOf(redeemVault);
 console.log("Redeem vault USDC:", ethers.formatUnits(balance, 6));
 
-// 2. Complete redemption
-await yieldVault.connect(rewardsAdmin).completeRedeem(user.address);
+// 2. Complete redemption for the amount that was approved
+await yieldVault.connect(rewardsAdmin).completeRedeem(user.address, approvedAssets);
 
 // 3. Verify user received USDC
 const userBalance = await usdc.balanceOf(user.address);

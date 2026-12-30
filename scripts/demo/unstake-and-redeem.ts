@@ -101,7 +101,7 @@ async function main() {
         }
         
         // Complete
-        const completeRedeemTx = await yieldVault.completeRedeem(staker.address);
+        const completeRedeemTx = await yieldVault.completeRedeem(staker.address, received);
         console.log("Complete Redeem Tx:", completeRedeemTx.hash);
         await completeRedeemTx.wait();
         
@@ -114,7 +114,7 @@ async function main() {
   } else {
     console.log("\n⚠️  User does NOT have REWARDS_ADMIN_ROLE.");
     console.log("Cannot complete redemption automatically.");
-    console.log("An admin must call yieldVault.completeRedeem(userAddress).");
+    console.log("An admin must call yieldVault.completeRedeem(userAddress, approvedAssets).");
   }
 }
 

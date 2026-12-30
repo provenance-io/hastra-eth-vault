@@ -123,7 +123,7 @@ describe("Full System Flow: Deposit -> Stake -> Rewards -> Profit", function () 
     await usdc.mint(owner.address, finalWyldsBalance);
     await usdc.connect(owner).approve(await yieldVault.getAddress(), finalWyldsBalance);
 
-    await yieldVault.connect(owner).completeRedeem(userA.address);
+    await yieldVault.connect(owner).completeRedeem(userA.address, finalWyldsBalance);
 
     // Final Check: User has 110 USDC
     expect(await usdc.balanceOf(userA.address)).to.be.closeTo(expectedTotalAssets, 2);

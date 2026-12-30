@@ -158,11 +158,11 @@ After this call:
 The protocol operator:
 1. Runs KYC/AML and sanctions screening
 2. Calls `withdrawUSDC(to, amount)` using the `WITHDRAWAL_ADMIN_ROLE` to move USDC to a whitelisted redeemVault address
-3. Calls `completeRedeem(user)` using the `REWARDS_ADMIN_ROLE`
+3. Calls `completeRedeem(user, expectedAssets)` with the approved USDC amount. It reverts with `RedemptionAmountMismatch` if the pending request is for a different amount
 
 ```typescript
 // Admin-only: Complete the redemption for the user
-await yieldVault.connect(rewardsAdmin).completeRedeem(userAddress);
+await yieldVault.connect(rewardsAdmin).completeRedeem(userAddress, approvedAssets);
 
 // Emits: RedemptionCompleted(address user, uint256 shares, uint256 assets)
 ```

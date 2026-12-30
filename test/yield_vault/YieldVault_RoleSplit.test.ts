@@ -129,8 +129,9 @@ describe("YieldVaultV2 role split (production upgrade)", function () {
       // completeRedeem (drive a request first)
       const deposit = ethers.parseUnits("100", 6);
       await vault.connect(user1).deposit(deposit, user1.address);
-      await vault.connect(user1).requestRedeem(await vault.balanceOf(user1.address));
-      await expect(vault.connect(legacyRewardsAdmin).completeRedeem(user1.address)).to.not.be.reverted;
+      const pendingAmount = await vault.balanceOf(user1.address);
+      await vault.connect(user1).requestRedeem(pendingAmount);
+      await expect(vault.connect(legacyRewardsAdmin).completeRedeem(user1.address, pendingAmount)).to.not.be.reverted;
     });
   });
 
@@ -253,7 +254,7 @@ describe("YieldVaultV2 role split (production upgrade)", function () {
     it("legacy REWARDS_ADMIN holder can NO LONGER call completeRedeem", async function () {
       const { v2, legacyRewardsAdmin, user1 } = await upgradedFixture();
       await expect(
-        v2.connect(legacyRewardsAdmin).completeRedeem(user1.address)
+        v2.connect(legacyRewardsAdmin).completeRedeem(user1.address, ethers.parseUnits("100", 6))
       ).to.be.revertedWithCustomError(v2, "AccessControlUnauthorizedAccount");
     });
 
@@ -272,6 +273,39 @@ describe("YieldVaultV2 role split (production upgrade)", function () {
       ).to.emit(v2, "RewardsEpochCreated");
     });
 
+    it("completeRedeem only settles the approved amount after a request is replaced", async function () {
+      const { v2, usdc, user1, redeemOperator } = await upgradedFixture();
+      const approved = ethers.parseUnits("100", 6);
+      const replaced = ethers.parseUnits("250", 6);
+      await v2.connect(user1).deposit(replaced, user1.address);
+      await v2.connect(user1).requestRedeem(approved);
+      await v2.connect(user1).cancelRedeem();
+      await v2.connect(user1).requestRedeem(replaced);
+
+      const balBefore = await usdc.balanceOf(user1.address);
+      for (const wrong of [approved, replaced - 1n, replaced + 1n]) {
+        await expect(v2.connect(redeemOperator).completeRedeem(user1.address, wrong))
+          .to.be.revertedWithCustomError(v2, "RedemptionAmountMismatch")
+          .withArgs(wrong, replaced);
+      }
+      expect(await usdc.balanceOf(user1.address)).to.equal(balBefore);
+      expect((await v2.pendingRedemptions(user1.address)).assets).to.equal(replaced);
+
+      await v2.connect(redeemOperator).completeRedeem(user1.address, replaced);
+      expect(await usdc.balanceOf(user1.address)).to.equal(balBefore + replaced);
+    });
+
+    it("no longer exposes completeRedeem without an amount", async function () {
+      const { v2, user1, redeemOperator } = await upgradedFixture();
+      const deposit = ethers.parseUnits("100", 6);
+      await v2.connect(user1).deposit(deposit, user1.address);
+      await v2.connect(user1).requestRedeem(deposit);
+      const data = new ethers.Interface(["function completeRedeem(address)"])
+        .encodeFunctionData("completeRedeem", [user1.address]);
+      await expect(redeemOperator.sendTransaction({ to: await v2.getAddress(), data })).to.be.reverted;
+      expect((await v2.pendingRedemptions(user1.address)).assets).to.equal(deposit);
+    });
+
     it("REDEEM_OPERATOR holder CAN complete a pending redemption end-to-end", async function () {
       const { v2, usdc, user1, redeemOperator } = await upgradedFixture();
       const deposit = ethers.parseUnits("100", 6);
@@ -279,7 +313,7 @@ describe("YieldVaultV2 role split (production upgrade)", function () {
       await v2.connect(user1).requestRedeem(await v2.balanceOf(user1.address));
 
       const balBefore = await usdc.balanceOf(user1.address);
-      await expect(v2.connect(redeemOperator).completeRedeem(user1.address))
+      await expect(v2.connect(redeemOperator).completeRedeem(user1.address, deposit))
         .to.emit(v2, "RedemptionCompleted");
       const balAfter = await usdc.balanceOf(user1.address);
       expect(balAfter - balBefore).to.equal(deposit);
@@ -329,7 +363,7 @@ describe("YieldVaultV2 role split (production upgrade)", function () {
       expect(await v2.hasRole(REWARDS_ADMIN_ROLE, legacyRewardsAdmin.address)).to.equal(true);
 
       // New REDEEM_OPERATOR can drain the pending redemption.
-      await expect(v2.connect(redeemOperator).completeRedeem(user1.address))
+      await expect(v2.connect(redeemOperator).completeRedeem(user1.address, pendingBefore.assets))
         .to.emit(v2, "RedemptionCompleted");
     });
   });
@@ -379,13 +413,13 @@ describe("YieldVaultV2 role split (production upgrade)", function () {
       await v2.connect(user1).requestRedeem(await v2.balanceOf(user1.address));
       await v2.connect(owner).freezeAccount(user1.address);
 
-      await expect(v2.connect(redeemOperator).completeRedeem(user1.address))
+      await expect(v2.connect(redeemOperator).completeRedeem(user1.address, ethers.parseUnits("100", 6)))
         .to.be.revertedWithCustomError(v2, "AccountIsFrozen");
     });
 
     it("completeRedeem reverts NoRedemptionPending when no request exists", async function () {
       const { v2, user1, redeemOperator } = await upgradedWithFrozenAdmin();
-      await expect(v2.connect(redeemOperator).completeRedeem(user1.address))
+      await expect(v2.connect(redeemOperator).completeRedeem(user1.address, ethers.parseUnits("100", 6)))
         .to.be.revertedWithCustomError(v2, "NoRedemptionPending");
     });
 
@@ -433,7 +467,7 @@ describe("YieldVaultV2 role split (production upgrade)", function () {
         redeemOperator.address
       );
 
-      await expect(v2.connect(redeemOperator).completeRedeem(user1.address))
+      await expect(v2.connect(redeemOperator).completeRedeem(user1.address, ethers.parseUnits("100", 6)))
         .to.be.revertedWithCustomError(v2, "InsufficientVaultBalance");
     });
 
@@ -581,7 +615,7 @@ describe("YieldVaultV2 role split (production upgrade)", function () {
     it("completeRedeem reverts ReentrancyGuardReentrantCall when re-entered via transferFrom", async function () {
       const { v2, redeemOperator, user1 } = await reentrantFixture();
       await expect(
-        v2.connect(redeemOperator).completeRedeem(user1.address)
+        v2.connect(redeemOperator).completeRedeem(user1.address, ethers.parseUnits("100", 6))
       ).to.be.revertedWithCustomError(v2, "ReentrancyGuardReentrantCall");
     });
   });
