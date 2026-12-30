@@ -38,6 +38,13 @@ async function main() {
 
   // Snapshot state before upgrade
   const vault = await ethers.getContractAt("StakingVault", stakingVaultProxy);
+  // This script passes no init data. The liquidity limit applies from the upgrade, so an unseeded vault
+  // would block every unstake.
+  const publishedAt = await vault.liquidityUpdatedAt().catch(() => 0n);
+  if (publishedAt === 0n) {
+    throw new Error("Liquidity has not been seeded; upgrade with initializeLiquidity (scripts/admin/prepare-liquidity-upgrade.ts)");
+  }
+
   const [totalSupply, totalAssets, asset, paused] = await Promise.all([
     vault.totalSupply(),
     vault.totalAssets(),

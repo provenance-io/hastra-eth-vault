@@ -4,7 +4,7 @@ import { ethers, upgrades, network } from "hardhat";
 /**
  * Prepares a StakingVault upgrade that seeds availableLiquidity in the same call (initializeLiquidity).
  * Deploys the implementation only; the Safe schedules the printed calldata on the timelock and anyone
- * executes it after the delay. The liquidity check stays off.
+ * executes it after the delay. The liquidity limit applies as soon as the upgrade executes.
  *
  * UPDATER is Pulse's NAV signer on that chain: HastraNavEngine.getUpdater().
  *

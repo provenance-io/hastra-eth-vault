@@ -487,7 +487,8 @@ if (addresses.length === 1) {
 The unstake is larger than the liquidity currently available. Returns `requested` and `available` in wYLDS units (6 decimals).
 
 **Occurs When**:
-- Calling `redeem()` or `withdraw()` above `availableLiquidity` while `liquidityCheckEnabled` is true
+- Calling `redeem()` or `withdraw()` above `availableLiquidity`
+- Unstaking from a vault that was upgraded without `initializeLiquidity`, where the limit is still 0
 
 **Resolution**:
 ```

@@ -552,7 +552,7 @@ describe("StakingVault", function () {
 
   describe("Integration", function () {
     it("Should handle complete staking lifecycle (Deposit -> Reward -> Redeem)", async function () {
-      const { stakingVault, yieldVault, rewardsAdmin, user1, oracle, FEED_ID } = 
+      const { stakingVault, yieldVault, owner, rewardsAdmin, user1, oracle, FEED_ID } = 
         await loadFixture(deployStakingVaultFixture);
       
       // 1. Stake
@@ -566,6 +566,10 @@ describe("StakingVault", function () {
       // Update oracle NAV to reflect reward (1000 + 7 / 1000 = 1.007)
       await oracle.setPrice(FEED_ID, ethers.parseUnits("1.007", 18), await time.latest());
       
+      // Stakes are credited to the liquidity limit but rewards are not, so publish the full amount first.
+      await stakingVault.grantRole(await stakingVault.LIQUIDITY_UPDATER_ROLE(), owner.address);
+      await stakingVault.updateAvailableLiquidity(stakeAmount + rewardAmount);
+
       // 3. Redeem (Instant Exit)
       const primeBalance = await stakingVault.balanceOf(user1.address);
       

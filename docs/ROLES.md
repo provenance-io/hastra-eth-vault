@@ -342,19 +342,21 @@ updateAvailableLiquidity(uint256 newLiquidity)  // wYLDS units (6 decimals)
 - `redeem` and `withdraw` revert with `InsufficientLiquidity` above the available amount. There are no partial fills.
 - Between updates, unstakes lower the available amount and stakes raise it.
 - `maxRedeem` and `maxWithdraw` include the limit.
-- The limit only applies while `liquidityCheckEnabled` is true. `DEFAULT_ADMIN_ROLE` switches it with `setLiquidityCheckEnabled(bool)`.
+- The limit always applies; there is no off switch. It starts at 0, so existing vaults must be seeded in the upgrade call.
+- Rewards and NAV growth are not credited, only stakes. Seed new vaults with `initializeLiquidity` too, so holders can unstake their yield.
 
 **Rollout** (per vault, per chain):
 ```
 1. Upgrade the proxy with initializeLiquidity(seed, NAV signer) as the upgradeToAndCall data
-   (scripts/admin/prepare-liquidity-upgrade.ts). This seeds the value and grants the role; the check stays off
-2. Confirm Pulse is publishing: liquidityUpdatedAt moves
-3. Call setLiquidityCheckEnabled(true)
+   (scripts/admin/prepare-liquidity-upgrade.ts). This seeds the value and grants the role; the limit applies at once
+2. Confirm Pulse is publishing: liquidityUpdatedAt moves. Until it does, only stakes and unstakes move the limit
 ```
 
 **Security**:
 - A compromised key can block unstaking (publish 0) or lift the limit (publish a very large value). It cannot move funds.
 - The published value does not expire. If publishing stops, the last value stays in force, adjusted only by stakes and unstakes. Monitor `liquidityUpdatedAt` (timestamp of the last publish) and alert when it is over 1 hour old.
+- **To lift the limit in an emergency**, stop the Pulse publish job, then publish a very large value (up to `type(uint256).max`) with the updater key. This takes effect at once. If the updater key is lost, granting the role to another key goes through the admin timelock (24h on mainnet).
+- **Accepted risk:** a publish replaces the value, so it can overwrite an unstake mined between Pulse's read and its transaction. The limit is then too high by that unstake until a later publish corrects it.
 - The value is approximate. The backing pools are shared by all chains, so an unstake on one chain is not reflected on the others until the next publish.
 
 ---
