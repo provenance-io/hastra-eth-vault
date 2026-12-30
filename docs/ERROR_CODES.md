@@ -476,6 +476,27 @@ if (addresses.length === 1) {
 
 ---
 
+## Unstaking Errors (StakingVault)
+
+### InsufficientLiquidity
+
+**Contract**: StakingVault  
+**Severity**: 🟡 Medium - Operation blocked
+
+**Meaning**: 
+The unstake is larger than the liquidity currently available. Returns `requested` and `available` in wYLDS units (6 decimals).
+
+**Occurs When**:
+- Calling `redeem()` or `withdraw()` above `availableLiquidity` while `liquidityCheckEnabled` is true
+
+**Resolution**:
+```
+1. Read vault.maxRedeem(owner) or vault.maxWithdraw(owner)
+2. Unstake that amount or less, or wait for more liquidity
+```
+
+---
+
 ## Validation Errors
 
 ### InvalidAmount

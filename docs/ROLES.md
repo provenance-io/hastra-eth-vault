@@ -13,6 +13,7 @@ The Hastra Vault Protocol uses OpenZeppelin's `AccessControl` for role-based per
 │ REWARDS_ADMIN_ROLE  │ ✅           │ ✅           │ Create epochs, mint rewards    │
 │ PAUSER_ROLE         │ ✅           │ ✅           │ Pause/unpause contract         │
 │ UPGRADER_ROLE       │ ✅           │ ✅           │ Upgrade implementation         │
+│ LIQUIDITY_UPDATER   │ ❌           │ ✅           │ Publish available liquidity    │
 │ WHITELIST_ADMIN     │ ✅           │ ❌           │ Manage USDC withdrawal whitelist│
 │ WITHDRAWAL_ADMIN    │ ✅           │ ❌           │ Withdraw USDC to whitelisted   │
 └─────────────────────┴──────────────┴──────────────┴────────────────────────────────┘
@@ -323,6 +324,38 @@ withdrawUSDC(address to, uint256 amount)
 const amount = ethers.parseUnits("10000", 6);
 await yieldVault.connect(withdrawalAdmin).withdrawUSDC(treasuryAddress, amount);
 ```
+
+---
+
+### 8. LIQUIDITY_UPDATER_ROLE (StakingVault Only)
+
+**Purpose**: Publish how much wYLDS can currently be unstaked, based on the liquidity of the backing pools.
+
+**Holder**: Pulse's NAV signer, the same EOA as `HastraNavEngine.getUpdater()` on that chain. The role stays separate so it can move to another key later.
+
+**Functions**:
+```solidity
+updateAvailableLiquidity(uint256 newLiquidity)  // wYLDS units (6 decimals)
+```
+
+**Behavior**:
+- `redeem` and `withdraw` revert with `InsufficientLiquidity` above the available amount. There are no partial fills.
+- Between updates, unstakes lower the available amount and stakes raise it.
+- `maxRedeem` and `maxWithdraw` include the limit.
+- The limit only applies while `liquidityCheckEnabled` is true. `DEFAULT_ADMIN_ROLE` switches it with `setLiquidityCheckEnabled(bool)`.
+
+**Rollout** (per vault, per chain):
+```
+1. Upgrade the proxy with initializeLiquidity(seed, NAV signer) as the upgradeToAndCall data
+   (scripts/admin/prepare-liquidity-upgrade.ts). This seeds the value and grants the role; the check stays off
+2. Confirm Pulse is publishing: liquidityUpdatedAt moves
+3. Call setLiquidityCheckEnabled(true)
+```
+
+**Security**:
+- A compromised key can block unstaking (publish 0) or lift the limit (publish a very large value). It cannot move funds.
+- The published value does not expire. If publishing stops, the last value stays in force, adjusted only by stakes and unstakes. Monitor `liquidityUpdatedAt` (timestamp of the last publish) and alert when it is over 1 hour old.
+- The value is approximate. The backing pools are shared by all chains, so an unstake on one chain is not reflected on the others until the next publish.
 
 ---
 
