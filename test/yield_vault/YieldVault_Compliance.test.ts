@@ -179,7 +179,7 @@ describe("YieldVault Compliance (Freeze/Thaw)", function () {
 
     // completeRedeem must now revert even though shares are already escrowed
     await expect(
-      yieldVault.connect(owner).completeRedeem(userA.address)
+      yieldVault.connect(owner).completeRedeem(userA.address, shares)
     ).to.be.revertedWithCustomError(yieldVault, "AccountIsFrozen");
   });
 

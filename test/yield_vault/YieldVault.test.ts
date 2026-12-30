@@ -432,7 +432,7 @@ describe("YieldVault", function () {
       
       const userBalanceBefore = await usdc.balanceOf(user1.address);
       
-      await expect(vault.connect(rewardsAdmin).completeRedeem(user1.address))
+      await expect(vault.connect(rewardsAdmin).completeRedeem(user1.address, redeemAmount))
         .to.emit(vault, "RedemptionCompleted");
       
       const userBalanceAfter = await usdc.balanceOf(user1.address);
@@ -443,11 +443,23 @@ describe("YieldVault", function () {
       expect(pending.shares).to.equal(0);
     });
 
+    it("Should reject completion for an amount other than the pending one", async function () {
+      const { vault, rewardsAdmin, user1 } = await loadFixture(deployYieldVaultFixture);
+
+      const redeemAmount = ethers.parseUnits("500", 6);
+      await vault.connect(user1).deposit(redeemAmount, user1.address);
+      await vault.connect(user1).requestRedeem(redeemAmount);
+
+      await expect(vault.connect(rewardsAdmin).completeRedeem(user1.address, redeemAmount - 1n))
+        .to.be.revertedWithCustomError(vault, "RedemptionAmountMismatch")
+        .withArgs(redeemAmount - 1n, redeemAmount);
+    });
+
     it("Should not allow completing non-existent redemption", async function () {
       const { vault, rewardsAdmin, user1 } = await loadFixture(deployYieldVaultFixture);
       
       await expect(
-        vault.connect(rewardsAdmin).completeRedeem(user1.address)
+        vault.connect(rewardsAdmin).completeRedeem(user1.address, 1)
       ).to.be.revertedWithCustomError(vault, "NoRedemptionPending");
     });
 
@@ -507,7 +519,7 @@ describe("YieldVault", function () {
       await usdc.connect(redeemVault).transfer(user1.address, redeemVaultBalance);
       
       await expect(
-        vault.connect(rewardsAdmin).completeRedeem(user1.address)
+        vault.connect(rewardsAdmin).completeRedeem(user1.address, redeemAmount)
       ).to.be.revertedWithCustomError(vault, "InsufficientVaultBalance");
     });
   });

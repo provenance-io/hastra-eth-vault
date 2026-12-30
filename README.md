@@ -166,7 +166,8 @@ await vault.requestRedeem(ethers.parseUnits("500", 6));
 
 // Step 2: Admin completes (requires REWARDS_ADMIN_ROLE)
 // Off-chain: Compliance check, fund redeemVault
-await vault.connect(admin).completeRedeem(user.address);
+// Pass the approved USDC amount; reverts if the pending request is for a different amount
+await vault.connect(admin).completeRedeem(user.address, ethers.parseUnits("500", 6));
 
 // User receives USDC
 ```

@@ -264,7 +264,7 @@ describe("Branch Coverage Tests", function () {
       const REWARDS_ADMIN_ROLE = await yieldVault.REWARDS_ADMIN_ROLE();
       await yieldVault.grantRole(REWARDS_ADMIN_ROLE, admin.address);
 
-      await expect(yieldVault.completeRedeem(user1.address))
+      await expect(yieldVault.completeRedeem(user1.address, 1000))
         .to.be.revertedWithCustomError(yieldVault, "NoRedemptionPending");
     });
 
@@ -390,7 +390,7 @@ describe("Branch Coverage Tests", function () {
 
   describe("YieldVault - Role-Based Access Control", function () {
     it("should prevent non-REWARDS_ADMIN from calling completeRedeem", async function () {
-      await expect(yieldVault.connect(user1).completeRedeem(user2.address))
+      await expect(yieldVault.connect(user1).completeRedeem(user2.address, 1000))
         .to.be.reverted;
     });
 
@@ -508,7 +508,7 @@ describe("Branch Coverage Tests", function () {
       await yieldVault.connect(user1).requestRedeem(1000);
 
       // Complete should fail because redeemVault has no USDC
-      await expect(yieldVault.completeRedeem(user1.address))
+      await expect(yieldVault.completeRedeem(user1.address, 1000))
         .to.be.revertedWithCustomError(yieldVault, "InsufficientVaultBalance");
     });
   });

@@ -164,7 +164,7 @@ STEP 3: ADMIN COMPLETES
 │ 👨‍💼 REWARDS_ADMIN│───▶│ ✅ COMPLETE     │───▶│ 💸 SEND USDC │
 │                  │    │                 │    │              │
 │Verified & ready  │    │completeRedeem(  │    │ Transfer 100 │
-│                  │    │  userAddress)   │    │ USDC from    │
+│                  │    │  user, amount)  │    │ USDC from    │
 │                  │    │                 │    │ redeemVault  │
 └──────────────────┘    └─────────────────┘    └──────────────┘
                                  │                      │

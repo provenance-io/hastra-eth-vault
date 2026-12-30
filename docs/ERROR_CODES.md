@@ -116,7 +116,7 @@ Option 1: Cancel existing redemption
   → Then submit new request
 
 Option 2: Wait for admin to complete
-  → Admin calls completeRedeem(user)
+  → Admin calls completeRedeem(user, expectedAssets)
   → Then can request again
 ```
 
@@ -156,7 +156,7 @@ function requestRedeem(uint256 shares) external {
 No redemption request exists for this user.
 
 **Occurs When**:
-- Admin calls `completeRedeem(user)` when user has no pending redemption
+- Admin calls `completeRedeem(user, expectedAssets)` when user has no pending redemption
 - User calls `cancelRedeem()` when they have no pending redemption
 
 **Resolution**:
@@ -174,17 +174,39 @@ if (pending.shares == 0) {
 }
 
 // Safe to complete
-await vault.connect(rewardsAdmin).completeRedeem(userAddress);
+await vault.connect(rewardsAdmin).completeRedeem(userAddress, approvedAssets);
 ```
 
 **Code Example**:
 ```solidity
-function completeRedeem(address user) external onlyRole(REWARDS_ADMIN_ROLE) {
+function completeRedeem(address user, uint256 expectedAssets) external onlyRole(REWARDS_ADMIN_ROLE) {
     PendingRedemption memory redemption = pendingRedemptions[user];
     if (redemption.shares == 0) revert NoRedemptionPending();
     // Process completion...
 }
 ```
+
+---
+
+### RedemptionAmountMismatch
+
+**Contract**: YieldVault  
+**Severity**: 🟡 Medium - Operation blocked
+
+**Meaning**: 
+The user's pending redemption is not for the amount the admin approved. Returns `expected` and `actual` in USDC units.
+
+**Occurs When**:
+- The user cancelled the reviewed request and opened one for a different amount
+- Admin passes the wrong `expectedAssets` to `completeRedeem(user, expectedAssets)`
+
+**Resolution**:
+```
+1. Compare pendingRedemptions(user).assets with the approved amount
+2. If the request was replaced, review the new amount before completing it
+```
+
+Do not fill `expectedAssets` from `pendingRedemptions` at completion time. That always matches and skips the check.
 
 ---
 
@@ -197,7 +219,7 @@ function completeRedeem(address user) external onlyRole(REWARDS_ADMIN_ROLE) {
 The redeem vault doesn't have enough USDC to complete the redemption.
 
 **Occurs When**:
-- Admin calls `completeRedeem(user)` but redeemVault has insufficient USDC
+- Admin calls `completeRedeem(user, expectedAssets)` but redeemVault has insufficient USDC
 
 **Resolution**:
 ```
@@ -226,7 +248,7 @@ if (balance < pending.assets) {
 
 **Code Example**:
 ```solidity
-function completeRedeem(address user) external {
+function completeRedeem(address user, uint256 expectedAssets) external {
     // ... checks ...
     uint256 vaultBalance = IERC20(asset()).balanceOf(redeemVault);
     if (vaultBalance < redemption.assets) {

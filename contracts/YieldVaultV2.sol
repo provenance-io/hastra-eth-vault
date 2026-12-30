@@ -252,8 +252,10 @@ contract YieldVaultV2 is YieldVault {
     /**
      * @notice Completes a pending redemption — V2 gates on REDEEM_OPERATOR_ROLE
      *         instead of REWARDS_ADMIN_ROLE. Body is identical to the V1 parent.
+     * @param user           Account whose pending redemption is settled.
+     * @param expectedAssets Approved amount in asset token units; must equal the pending assets.
      */
-    function completeRedeem(address user)
+    function completeRedeem(address user, uint256 expectedAssets)
         external
         override
         onlyRole(REDEEM_OPERATOR_ROLE)
@@ -266,6 +268,9 @@ contract YieldVaultV2 is YieldVault {
 
         PendingRedemption memory redemption = pendingRedemptions[user];
         if (redemption.shares == 0) revert NoRedemptionPending();
+        if (redemption.assets != expectedAssets) {
+            revert RedemptionAmountMismatch(expectedAssets, redemption.assets);
+        }
 
         uint256 vaultBalance = IERC20(asset()).balanceOf(redeemVault);
         if (vaultBalance < redemption.assets) {

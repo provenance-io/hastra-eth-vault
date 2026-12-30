@@ -216,7 +216,7 @@ await stakingVault.completeUnbonding(0); // Position index 0
 await yieldVault.requestRedeem(ethers.parseUnits("100", 6));
 
 // Admin completes redemption (requires redeem vault to have USDC)
-await yieldVault.connect(rewardsAdmin).completeRedeem(userAddress);
+await yieldVault.connect(rewardsAdmin).completeRedeem(userAddress, ethers.parseUnits("100", 6));
 ```
 
 ## Advanced Features

@@ -212,7 +212,7 @@ async function main() {
   const usdcBeforeRedeem = await usdc.balanceOf(user1.address);
 
   // Redeem vault completes the redemption
-  await yieldVault.connect(rewardsAdmin).completeRedeem(user1.address);
+  await yieldVault.connect(rewardsAdmin).completeRedeem(user1.address, redeemAmount);
   console.log("Redemption completed by admin");
 
   const usdcAfterRedeem = await usdc.balanceOf(user1.address);

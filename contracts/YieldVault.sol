@@ -85,6 +85,7 @@ contract YieldVault is
     error AccountNotFrozen();
     error NoRedemptionPending();
     error RedemptionAlreadyPending();
+    error RedemptionAmountMismatch(uint256 expected, uint256 actual);
     error InvalidProof();
     error RewardsAlreadyClaimed();
     error InvalidEpoch();
@@ -232,7 +233,15 @@ contract YieldVault is
         emit RedemptionRequested(msg.sender, shares, assets, block.timestamp);
     }
     
-    function completeRedeem(address user) 
+    /**
+     * @notice Completes a pending redemption: burns the escrowed wYLDS and pays the user USDC.
+     * @dev The pending request is keyed only on the user, who can cancel it and open one for a
+     *      different amount at any time. Pass the amount that was approved, not one read back from
+     *      this contract, so that only the approved request can be settled.
+     * @param user           Account whose pending redemption is settled.
+     * @param expectedAssets Approved amount in asset token units; must equal the pending assets.
+     */
+    function completeRedeem(address user, uint256 expectedAssets) 
         external 
         virtual
         onlyRole(REWARDS_ADMIN_ROLE)
@@ -245,6 +254,9 @@ contract YieldVault is
 
         PendingRedemption memory redemption = pendingRedemptions[user];
         if (redemption.shares == 0) revert NoRedemptionPending();
+        if (redemption.assets != expectedAssets) {
+            revert RedemptionAmountMismatch(expectedAssets, redemption.assets);
+        }
         
         uint256 vaultBalance = IERC20(asset()).balanceOf(redeemVault);
         if (vaultBalance < redemption.assets) {

@@ -123,7 +123,7 @@ await vault.connect(freezeAdmin).thawAccount(suspiciousAddress);
 **YieldVault Functions**:
 ```solidity
 createRewardsEpoch(uint256 epochIndex, bytes32 merkleRoot, uint256 totalRewards)
-completeRedeem(address user)  // Admin completes user's redemption request
+completeRedeem(address user, uint256 expectedAssets)  // Admin completes the approved redemption amount
 ```
 
 **StakingVault Functions**:
@@ -307,7 +307,7 @@ withdrawUSDC(address to, uint256 amount)
 1. User requests redemption → requestRedeem()
 2. Off-chain verification occurs
 3. WITHDRAWAL_ADMIN withdraws USDC to whitelisted address
-4. REWARDS_ADMIN completes redemption → completeRedeem(user)
+4. REWARDS_ADMIN completes redemption → completeRedeem(user, expectedAssets)
 5. User's wYLDS burned, redemption cleared
 ```
 
