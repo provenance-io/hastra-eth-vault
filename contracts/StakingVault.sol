@@ -49,6 +49,7 @@ contract StakingVault is
     bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
     bytes32 public constant UPGRADER_ROLE = keccak256("UPGRADER_ROLE");
     bytes32 public constant NAV_ORACLE_UPDATER_ROLE = keccak256("NAV_ORACLE_UPDATER");
+    bytes32 public constant LIQUIDITY_UPDATER_ROLE = keccak256("LIQUIDITY_UPDATER");
     
     // ============ State Variables ============
 
@@ -109,8 +110,19 @@ contract StakingVault is
     /// @dev Monotonically increasing. Checked against maxTotalRewards on every distributeRewards call.
     uint256 public totalRewardsDistributed;
 
-    /// @dev Storage gap — reduced by 5 for the vars above (46 → 41).
-    uint256[41] private __gap;
+    /// @notice wYLDS that can currently be unstaked from this vault, in asset token units.
+    /// @dev Published off-chain by LIQUIDITY_UPDATER_ROLE from the backing pools' liquidity. Between
+    ///      updates, unstakes lower it and stakes raise it. A publish replaces the value, so it can
+    ///      overwrite an unstake mined just before it; the next publish corrects that.
+    uint256 public availableLiquidity;
+
+    /// @notice Block timestamp of the last publish or seed. Zero if neither has happened.
+    /// @dev For off-chain staleness monitoring only; the vault does not enforce an age. Stakes and
+    ///      unstakes change availableLiquidity but not this value.
+    uint256 public liquidityUpdatedAt;
+
+    /// @dev Storage gap — reduced by 2 for the liquidity vars above (41 → 39).
+    uint256[39] private __gap;
     // ============ Events ============
 
     event RewardsDistributed(uint256 amount, uint256 timestamp);
@@ -122,6 +134,7 @@ contract StakingVault is
     event MaxPeriodRewardsUpdated(uint256 oldValue, uint256 newValue);
     event RewardPeriodSecondsUpdated(uint256 oldValue, uint256 newValue);
     event MaxTotalRewardsUpdated(uint256 oldValue, uint256 newValue);
+    event AvailableLiquidityUpdated(uint256 oldValue, uint256 newValue);
 
     // ============ Errors ============
 
@@ -135,6 +148,7 @@ contract StakingVault is
     error RewardCooldownNotElapsed(uint256 nextAllowedAt);
     error ExceedsPeriodRewardCap(uint256 amount, uint256 cap);
     error ExceedsLifetimeRewardCap(uint256 amount, uint256 remaining);
+    error InsufficientLiquidity(uint256 requested, uint256 available);
     
     // ============ Constructor ============
     
@@ -250,6 +264,7 @@ contract StakingVault is
         returns (uint256 assets)
     {
         if (frozen[msg.sender]) revert AccountIsFrozen();
+        _requireLiquidity(previewRedeem(shares));
         return super.redeem(shares, receiver, owner);
     }
 
@@ -261,7 +276,30 @@ contract StakingVault is
         returns (uint256 shares)
     {
         if (frozen[msg.sender]) revert AccountIsFrozen();
+        _requireLiquidity(assets);
         return super.withdraw(assets, receiver, owner);
+    }
+
+    /// @notice Most shares `owner` can redeem now, including the liquidity limit.
+    /// @dev Reads NAV, so it reverts on a stale NAV like maxWithdraw.
+    function maxRedeem(address owner) public view override returns (uint256) {
+        uint256 available = availableLiquidity;
+        if (available == 0) return 0;
+        uint256 shares = super.maxRedeem(owner);
+        // Also keeps the conversion below from overflowing on a very large published value.
+        if (previewRedeem(shares) <= available) return shares;
+        // Most shares whose rounded-down payout is still within the limit.
+        return _convertToShares(available + 1, Math.Rounding.Ceil) - 1;
+    }
+
+    /// @notice Most assets `owner` can withdraw now, including the liquidity limit.
+    function maxWithdraw(address owner) public view override returns (uint256) {
+        return super.maxWithdraw(owner).min(availableLiquidity);
+    }
+
+    /// @dev All or nothing: an unstake above the available liquidity reverts, it is never partly filled.
+    function _requireLiquidity(uint256 assets) private view {
+        if (assets > availableLiquidity) revert InsufficientLiquidity(assets, availableLiquidity);
     }
     
     // ============ Rewards Distribution ============
@@ -323,6 +361,9 @@ contract StakingVault is
     {
         if (assets == 0) revert ZeroAmount();
         _totalManagedAssets += assets;
+        // Crediting stakes stops a stake/unstake loop from using up the limit for everyone else.
+        // Saturating, so a very large published value cannot make deposits overflow.
+        availableLiquidity = availableLiquidity.saturatingAdd(assets);
         super._deposit(caller, receiver, assets, shares);
     }
 
@@ -338,6 +379,7 @@ contract StakingVault is
     ) internal virtual override {
         if (assets == 0) revert ZeroAmount();
         _totalManagedAssets -= assets;
+        availableLiquidity -= assets;
         super._withdraw(caller, receiver, owner, assets, shares);
     }
     
@@ -437,6 +479,40 @@ contract StakingVault is
         navOracle = oracle;
         navFeedId = feedId;
         emit NavOracleUpdated(old, oracle, feedId);
+    }
+
+    /**
+     * @notice Publish how much wYLDS can currently be unstaked from this vault.
+     * @dev Also records liquidityUpdatedAt, so republishing an unchanged value marks it as fresh.
+     * @param newLiquidity Available liquidity in asset token units. Zero blocks all unstakes.
+     */
+    function updateAvailableLiquidity(uint256 newLiquidity) external onlyRole(LIQUIDITY_UPDATER_ROLE) {
+        _setAvailableLiquidity(newLiquidity);
+    }
+
+    /**
+     * @notice Seed the available liquidity and grant its updater, once, as part of the upgrade.
+     * @dev Pass as the upgradeToAndCall data: the limit applies from the upgrade, so skipping this blocks
+     *      existing holders from unstaking. Admin-only, so nobody else can seed an upgrade that skipped it.
+     *      Version 6 because Sepolia PRIME is already at 5; later reinitializers must use 7 or higher.
+     * @param initialLiquidity Available liquidity in asset token units.
+     * @param updater Address that will publish updates (Pulse's NAV signer).
+     */
+    function initializeLiquidity(uint256 initialLiquidity, address updater)
+        external
+        reinitializer(6)
+        onlyRole(DEFAULT_ADMIN_ROLE)
+    {
+        if (updater == address(0)) revert InvalidAddress();
+        _grantRole(LIQUIDITY_UPDATER_ROLE, updater);
+        _setAvailableLiquidity(initialLiquidity);
+    }
+
+    function _setAvailableLiquidity(uint256 newLiquidity) private {
+        uint256 old = availableLiquidity;
+        availableLiquidity = newLiquidity;
+        liquidityUpdatedAt = block.timestamp;
+        emit AvailableLiquidityUpdated(old, newLiquidity);
     }
 
     /**

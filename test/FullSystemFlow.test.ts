@@ -104,6 +104,9 @@ describe("Full System Flow: Deposit -> Stake -> Rewards -> Profit", function () 
     // ==========================================
     // Step 4: User Redeems PRIME (Instant Exit)
     // ==========================================
+    // Stakes are credited to the liquidity limit but rewards are not, so publish the full amount first.
+    await stakingVault.grantRole(await stakingVault.LIQUIDITY_UPDATER_ROLE(), owner.address);
+    await stakingVault.connect(owner).updateAvailableLiquidity(expectedTotalAssets);
     const primeBalance = await stakingVault.balanceOf(userA.address);
     await stakingVault.connect(userA).redeem(primeBalance, userA.address, userA.address);
 
